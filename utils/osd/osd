@@ -322,6 +322,8 @@ EOF
 
     cat >Dockerfile <<"EOF"
 FROM debian:trixie-slim
+#FROM ubuntu:24.04
+#FROM ubuntu:26.04
 
 WORKDIR /work
 
