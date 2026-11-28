@@ -21,6 +21,18 @@ GUESS_NAME=$(basename `pwd`)
 
 
 
+if [[ $1 = cc ]]; then
+    set -x
+    dotnet publish -c Release -r osx-arm64 --self-contained true -p:PublishSingleFile=true -p:DebugType=none -p:IncludeNativeLibrariesForSelfExtract=true
+    dotnet publish -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=none -p:IncludeNativeLibrariesForSelfExtract=true
+    dotnet publish -c Release -r win-x64   --self-contained true -p:PublishSingleFile=true -p:DebugType=none -p:IncludeNativeLibrariesForSelfExtract=true
+    set +x
+    echo -n "RUN or CTRL-C"
+    read
+    dotnet run
+    exit 0
+fi
+
 if [[ $1 = uu ]]; then
     curl -L -o dockerversions.txt "https://docs.docker.com/desktop/release-notes/"
     exit 0
@@ -683,6 +695,14 @@ if [[ $1 = firefox || $1 = ff ]]; then
     set +x
     echo "docker logs -f firefox"
     echo "docker stop firefox"
+    exit 0
+fi
+
+if [[ $1 = smb ]]; then
+    #https://hub.docker.com/r/dockurr/samba
+    set -x
+    ( cd $D && docker run -d -it --rm -p 1445:445 -e "NAME=data" -e "USER=user" -e "PASS=foo123" -v "${PWD}/data:/shared" dockurr/samba:latest )
+    set +x
     exit 0
 fi
 
