@@ -23,13 +23,20 @@ GUESS_NAME=$(basename `pwd`)
 
 if [[ $1 = cc ]]; then
     set -x
-    dotnet publish -c Release -r osx-arm64 --self-contained true -p:PublishSingleFile=true -p:DebugType=none -p:IncludeNativeLibrariesForSelfExtract=true
-    dotnet publish -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=none -p:IncludeNativeLibrariesForSelfExtract=true
-    dotnet publish -c Release -r win-x64   --self-contained true -p:PublishSingleFile=true -p:DebugType=none -p:IncludeNativeLibrariesForSelfExtract=true
+    dotnet publish -c Release -r osx-arm64 --self-contained true -p:PublishSingleFile=true -p:DebugType=none -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:PublishTrimmed=false -p:EnableCompressionInSingleFile=true
+    dotnet publish -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=none -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:PublishTrimmed=false -p:EnableCompressionInSingleFile=true
+    dotnet publish -c Release -r win-x64   --self-contained true -p:PublishSingleFile=true -p:DebugType=none -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:PublishTrimmed=false -p:EnableCompressionInSingleFile=true
     set +x
-    echo -n "RUN or CTRL-C"
-    read
-    dotnet run
+    #echo -n "RUN or CTRL-C"
+    #read
+    #dotnet run
+    exit 0
+fi
+
+if [[ $1 = ccm ]]; then
+    set -x
+    dotnet publish -c Release -r osx-arm64 --self-contained true -p:PublishSingleFile=true -p:DebugType=none -p:IncludeNativeLibrariesForSelfExtract=true
+    set +x
     exit 0
 fi
 
@@ -37,6 +44,26 @@ if [[ $1 = ccui ]]; then
     set -x
     dotnet add package Avalonia.Desktop
     dotnet add package Avalonia.Themes.Fluent
+    exit 0
+fi
+
+if [[ $1 = ccc ]]; then
+    (
+  cat <<"EOF"
+    <ItemGroup>
+        <Reference Include="lib/*.dll">
+            <Private>true</Private>
+        </Reference>
+
+        <None Include="lib/*.dylib">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            <Link>%(Filename)%(Extension)</Link>
+        </None>
+    </ItemGroup>
+EOF
+    ) | pbcopy
+
     exit 0
 fi
 
