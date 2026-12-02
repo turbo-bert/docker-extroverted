@@ -1,11 +1,8 @@
 #!/bin/bash
 
 
-#. /venv/bin/activate
-
-#python -m PYMOD -u
-#python -m PYMOD
-
-echo "startup.sh not customized yet!"
-read
-#cd /app && python -u -m YOUR_MODULE
+if [[ -f build.scad ]]; then
+    ln -s /parts
+    openscad -o "build.scad.stl" "build.scad"
+    rm -f parts # not recursive - this is a symlink
+fi

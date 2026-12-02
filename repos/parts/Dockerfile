@@ -1,4 +1,6 @@
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
+#FROM ubuntu:24.04
+#FROM ubuntu:26.04
 
 WORKDIR /work
 
@@ -10,7 +12,7 @@ ARG BUILDPLATFORM
 
 RUN apt update && apt upgrade -y
 
-RUN apt install -y mc less netcat-openbsd emacs-nox
+RUN apt install -y openscad
 
 #RUN apt install -y dialog python3 python3-pip python3-venv build-essential
 
@@ -26,7 +28,8 @@ RUN echo "$TARGETPLATFORM" >/platform
 
 #COPY src/PYMOD /venv/lib/python3.11/site-packages/PYMOD
 
-COPY src/startup.sh /startup.sh
+COPY src/parts /parts
 
 CMD [ "/bin/bash", "/startup.sh" ]
 
+COPY src/startup.sh /startup.sh
